@@ -1,0 +1,193 @@
+INSTALACION - BUSCADOR DE EMPRESAS POR RUC
+==========================================
+Sistema operativo: Windows 10 / Windows 11
+Fecha: 2026-06-10
+URL consultada: https://www.universidadperu.com/empresas/busqueda/
+
+
+REQUISITOS PREVIOS
+------------------
+1. Google Chrome instalado (version 115 o superior)
+   Descargar en: https://www.google.com/chrome/
+
+2. Python 3.10 o superior instalado
+   Descargar en: https://www.python.org/downloads/
+   IMPORTANTE: Durante la instalacion marcar la casilla
+               "Add Python to PATH"
+
+
+PASO 1 - VERIFICAR PYTHON
+--------------------------
+Abrir CMD o PowerShell y ejecutar:
+
+    python --version
+
+Debe mostrar: Python 3.10.x o superior.
+Si aparece error, reiniciar el equipo o reinstalar Python con "Add to PATH" activo.
+
+
+PASO 2 - CHROMEDRIVER (AUTOMATICO DESDE SELENIUM 4.6+)
+-------------------------------------------------------
+Selenium 4.15+ gestiona ChromeDriver automaticamente.
+No es necesario descargarlo manualmente.
+
+Si necesita instalarlo manualmente:
+  a) Ver version de Chrome: Menu > Ayuda > Informacion de Google Chrome
+  b) Descargar en: https://chromedriver.chromium.org/downloads
+  c) Colocar chromedriver.exe en la carpeta del script o en el PATH del sistema
+
+
+PASO 3 - INSTALAR DEPENDENCIAS
+--------------------------------
+Abrir CMD o PowerShell en la carpeta busca_ruc/ y ejecutar:
+
+    pip install -r requirements.txt
+
+Dependencias instaladas:
+  - selenium       : automatizacion del navegador Chrome
+  - beautifulsoup4 : extraccion de datos del HTML de la pagina
+  - pandas         : manejo y exportacion de datos
+  - openpyxl       : exportacion a Excel (.xlsx)
+  - pyarrow        : exportacion a Parquet (.parquet)
+
+Si pip no se reconoce usar:
+
+    python -m pip install -r requirements.txt
+
+
+PASO 4 - EJECUTAR LA APLICACION
+---------------------------------
+
+Interfaz grafica (GUI) - 3 pestanas (Individual, Masiva, Tutorial):
+
+    python consulta_ruc_gui.py
+
+Modo consola (CLI):
+
+    python consulta_ruc_console.py 20554545743
+    python consulta_ruc_console.py 20554545743 20100070970 20613009630
+    python consulta_ruc_console.py -f lista.csv -o resultados.xlsx --formato xlsx
+    python consulta_ruc_console.py --help
+
+Opciones del modo consola:
+  RUC(s)                    Uno o mas RUCs directamente como argumentos
+  -f ARCHIVO                Archivo CSV/Excel con columna A de RUCs
+  -o SALIDA                 Archivo de salida (ej: resultados.xlsx)
+  --formato                 Formato: xlsx, csv, txt, parquet, html (default: csv)
+  --delay SEG               Pausa entre consultas (0.10 a 0.30, default 0.15)
+  --no-headless             Mostrar ventana del navegador Chrome
+  --json                    Imprimir resultados en JSON (stdout)
+
+
+ESTRUCTURA DE ARCHIVOS
+------------------------
+busca_ruc/
+  consulta_ruc_gui.py              Aplicacion con interfaz grafica (3 pestanas)
+  consulta_ruc_console.py          Aplicacion de linea de comandos
+  busca_ruc.py                     Modulo original de referencia
+  requirements.txt                 Dependencias Python
+  INSTALACION_WINDOWS_RUC.txt      Este archivo
+
+
+COLUMNAS DEL RESULTADO
+------------------------
+  ruc              : identificador tributario buscado (11 digitos)
+  razon_social     : nombre legal de la empresa
+  nombre_comercial : nombre comercial
+  tipo_empresa     : S.A.C., E.I.R.L., S.A.A., etc.
+  condicion        : ACTIVO, BAJA DE OFICIO, etc.
+  fecha_inicio     : fecha de inicio de actividades
+  direccion        : direccion legal registrada
+  urbanizacion     : urbanizacion de la direccion
+  distrito         : distrito y ciudad
+  departamento     : departamento
+  estado_domicilio : HABIDO, NO HABIDO, etc.
+  descripcion      : descripcion de la empresa (si disponible)
+  url              : enlace al perfil en universidadperu.com
+  error            : mensaje de error tecnico (vacio si todo fue bien)
+
+
+FORMATO DE ENTRADA (MASIVO)
+-----------------------------
+RUCs de 11 digitos separados por coma, por linea o en archivo:
+
+Texto directo (pegar en la GUI o pasar como argumentos al CLI):
+    20554545743,20100070970,20613009630
+
+Archivo Excel/CSV (columna A contiene los RUCs):
+  Columna A: RUC (11 digitos numericos)
+  La primera fila puede ser encabezado o datos directamente.
+  Las columnas adicionales son ignoradas.
+
+
+RUCs DE PRUEBA
+---------------
+  20554545743  (Corporacion Primax S.A.A.)
+  20100070970
+  99999999999  (RUC inventado - resultado: Sin Datos)
+
+
+RENDIMIENTO ESPERADO
+---------------------
+  Pausa entre consultas : 0.15 segundos (configurable 0.10 a 0.30)
+  1000 consultas        : aproximadamente 25-35 minutos segun la red
+  Reintentos            : 3 intentos con timeouts 2s, 4s, 6s
+  Chrome en headless    : sin ventana visible, mayor velocidad
+
+
+TROUBLESHOOTING
+----------------
+
+Problema: "ModuleNotFoundError: No module named 'bs4'"
+Solucion: pip install beautifulsoup4
+
+Problema: "ModuleNotFoundError: No module named 'selenium'"
+Solucion: pip install -r requirements.txt
+
+Problema: "ModuleNotFoundError: No module named 'tkinter'"
+Solucion: Reinstalar Python oficial desde python.org con instalacion completa.
+          Tkinter viene incluido en la instalacion estandar de Python.
+
+Problema: "chromedriver executable needs to be in PATH"
+Solucion: Actualizar Selenium a 4.15 o superior:
+          pip install --upgrade selenium
+
+Problema: Todos los resultados son "Sin Datos"
+Solucion 1: Verificar conexion a internet.
+Solucion 2: Abrir la URL manualmente en Chrome para confirmar que funciona:
+            https://www.universidadperu.com/empresas/busqueda/
+Solucion 3: La pagina puede estar en mantenimiento. Reintentar en unos minutos.
+Solucion 4: Ejecutar con --no-headless para ver el navegador y diagnosticar.
+
+Problema: Muchos errores de Timeout
+Solucion 1: Aumentar la pausa a 0.20 o 0.25 seg.
+Solucion 2: Verificar velocidad de internet (se necesita minimo 5 Mbps).
+Solucion 3: Los timeouts son 2s/4s/6s por intento. Si la red es lenta,
+            el tercer intento (6s) deberia ser suficiente en condiciones normales.
+
+Problema: "PermissionError" al exportar
+Solucion: Cerrar el archivo si esta abierto en Excel u otro programa.
+
+Problema: Error al cargar archivo Excel
+Solucion: Asegurarse que los RUCs esten en la primera columna (A).
+          La primera fila puede ser encabezado o datos directamente.
+          No debe tener columnas combinadas (merge).
+
+Problema: Chrome se abre con ventana extra y no responde
+Solucion: Solo usar la aplicacion, no el modulo busca_ruc.py directamente.
+          La aplicacion usa Chrome headless de forma controlada.
+
+
+NOTAS ADICIONALES
+------------------
+  La aplicacion extrae datos del portal universidadperu.com, que consolida
+  informacion publica de SUNAT sobre empresas peruanas.
+
+  El campo "descripcion" y "url" pueden no estar disponibles para todas
+  las empresas. En ese caso aparece "Sin Datos".
+
+  La disponibilidad del servicio depende del sitio externo.
+  La estructura HTML de la pagina puede cambiar sin previo aviso.
+
+  Se recomienda no superar los 500 RUCs por sesion para evitar
+  bloqueos temporales del sitio.
